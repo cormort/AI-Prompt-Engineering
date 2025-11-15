@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 提示詞技巧大全 (Prompt Engineering Handbook)</title>
+    <style>
+        /* --- 基本樣式 --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px; /* 讓容器在螢幕邊緣有留白 */
+            line-height: 1.6;
+        }
+
+        .container {
+            /* --- 修改開始 --- */
+            max-width: 1400px; /* 增加最大寬度，或設為 100% */
+            width: 100%;       /* 讓容器盡可能填滿 */
+            /* --- 修改結束 --- */
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+            overflow: hidden;
+            box-sizing: border-box; /* 確保 padding 不會影響寬度 */
+        }
+
+        .header {
+            padding: 25px 40px; /* 增加左右 padding */
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            color: #1a1a1a;
+            font-size: 2rem;
+        }
+
+        .header p {
+            margin: 0;
+            font-size: 16px;
+            color: #555;
+        }
+
+        /* --- Tab 導覽列 --- */
+        .tab-nav {
+            display: flex;
+            background-color: #fdfdfd;
+            border-bottom: 2px solid #e9ecef;
+            padding: 0 25px; /* 增加左右 padding */
+            flex-wrap: wrap; /* 支援RWD換行 */
+        }
+
+        .tab-link {
+            font-size: 16px;
+            font-weight: 600;
+            padding: 14px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: #6c757d;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: color 0.2s, border-bottom-color 0.2s;
+        }
+
+        .tab-link:hover {
+            color: #0056b3;
+        }
+
+        .tab-link.active {
+            color: #007aff;
+            border-bottom-color: #007aff;
+        }
+
+        /* --- Tab 內容 --- */
+        .tab-content {
+            display: none;
+            padding: 30px 40px; /* 增加左右 padding */
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .tab-content h2 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+        }
+        
+        .tab-content h3 {
+            font-size: 1.2rem;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 8px;
+        }
+
+        .tab-content > p {
+            font-size: 15px;
+            color: #495057;
+            background: #f8f9fa;
+            border-left: 4px solid #007aff;
+            padding: 12px 18px;
+            margin: 0 0 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* --- 下拉式範例 (details/summary) --- */
+        details {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            background: #fafafa;
+            transition: box-shadow 0.2s;
+        }
+        
+        details:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        summary {
+            font-size: 15px;
+            font-weight: 500;
+            padding: 15px 20px;
+            cursor: pointer;
+            list-style: none; /* 移除預設標記 */
+            position: relative;
+            padding-left: 40px; /* 空間給自訂標記 */
+        }
+
+        /* 自訂箭頭標記 */
+        summary::before {
+            content: '►';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%) rotate(0deg);
+            font-size: 10px;
+            color: #007aff;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        details[open] > summary::before {
+            transform: translateY(-50%) rotate(90deg);
+        }
+
+        /* --- 提示詞內容框 --- */
+        .prompt-box {
+            padding: 15px 20px 20px 40px;
+            background: #ffffff;
+            border-top: 1px solid #e9ecef;
+            border-radius: 0 0 6px 6px;
+        }
+
+        /* --- 語言切換按鈕 --- */
+        .lang-toggle {
+            display: flex;
+            margin-bottom: 12px;
+        }
+
+        .lang-btn {
+            font-size: 13px;
+            padding: 6px 14px;
+            border: 1px solid #007aff;
+            background-color: #fff;
+            color: #007aff;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .lang-btn:first-child {
+            border-top-left-radius: 5px;
+            border-bottom-left-radius: 5px;
+        }
+
+        .lang-btn:last-child {
+            border-top-right-radius: 5px;
+            border-bottom-right-radius: 5px;
+            border-left: none;
+        }
+
+        .lang-btn.active {
+            background-color: #007aff;
+            color: #fff;
+        }
+        
+        .lang-btn:not(.active):hover {
+            background-color: #f0f8ff;
+        }
+
+
+        /* --- 文字輸入區 --- */
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            box-sizing: border-box; /* 確保 padding 不會撐爆寬度 */
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 12px;
+            font-family: "SF Mono", "Menlo", "Consolas", monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: vertical;
+            margin-top: 0;
+        }
+
+        .copy-btn {
+            display: inline-block;
+            background-color: #007aff;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 10px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .copy-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 複製成功後的樣式 */
+        .copy-btn.copied {
+            background-color: #28a745; /* 綠色 */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>AI 提示詞技巧大全 (Prompt Engineering Handbook)</h1>
+            <p>彙整 Google、Anthropic 等專家觀點，提供可直接複製的核心技巧、進階用法與實戰範例。</p>
+        </div>
+
+        <div class="tab-nav">
+            <button class="tab-link active" data-target="core">核心技巧</button>
+            <button class="tab-link" data-target="advanced">進階用法</button>
+            <button class="tab-link" data-target="interview">面試練習</button>
+            <button class="tab-link" data-target="presentation">簡報生成</button>
+        </div>
+
+        <!-- Tab 1: 核心技巧 -->
+        <div id="core" class="tab-content active">
+            <h2>核心技巧 (Core Techniques)</h2>
+            <p>掌握這些基礎技巧，能大幅提升 AI 回覆的品質與精準度，讓 AI 更懂你的需求。</p>
+
+            <details>
+                <summary>技巧 1：指派角色 (Role-Play / "3-Word Rule")</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-core-1" 
+                        data-zh="你是一位[專家角色，例如：資深行銷總監]。請根據這個身分，[你的任務，例如：分析這份行銷企劃的優缺點]。
+
+或者，使用更簡潔的 '3字規則'：
+[你的問題]，like a [專家角色]。
+例如：請給我履歷建議，like a hiring manager。" 
+                        data-en="You are a [Expert Role, e.g., Senior Marketing Director]. From this perspective, please [Your Task, e.g., analyze the pros and cons of this marketing plan].
+
+Alternatively, use the simpler '3-Word Rule':
+[Your Question], like a [Expert Role].
+Example: Give me feedback on my resume, like a hiring manager."
+                    >你是一位[專家角色，例如：資深行銷總監]。請根據這個身分，[你的任務，例如：分析這份行銷企劃的優缺點]。
+
+或者，使用更簡潔的 '3字規則'：
+[你的問題]，like a [專家角色]。
+例如：請給我履歷建議，like a hiring manager。</textarea>
+                    <button class="copy-btn" data-target="prompt-core-1">複製</button>
+                </div>
+            </details>
+
+            <details>
+                <summary>技巧 2：提供具體情境與規格</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-core-2" 
+                        data-zh="請幫我[任務]。
+- **目標受眾**：[例如：25-35歲的科技業上班族]
+- **最終用途**：[例如：一篇用於公司部落格的文章]
+- **格式要求**：[例如：1000字，包含三個主要段落與重點摘要]
+- **語氣風格**：[例如：專業但帶點幽默感]
+- **成功標準**：[例如：文章需提供至少3個可行的建議]" 
+                        data-en="Please [Task].
+- **Target Audience**: [e.g., tech professionals aged 25-35]
+- **Final Use Case**: [e.g., a blog post for our company's website]
+- **Format Requirements**: [e.g., 1000 words, with three main sections and a summary]
+- **Tone of Voice**: [e.g., professional yet with a touch of humor]
+- **Success Criteria**: [e.g., the article must provide at least 3 actionable tips]"
+                    >請幫我[任務]。
+- **目標受眾**：[例如：25-35歲的科技業上班族]
+- **最終用途**：[例如：一篇用於公司部落格的文章]
+- **格式要求**：[例如：1000字，包含三個主要段落與重點摘要]
+- **語氣風格**：[例如：專業但帶點幽默感]
+- **成功標準**：[例如：文章需提供至少3個可行的建議]</textarea>
+                    <button class="copy-btn" data-target="prompt-core-2">複製</button>
+                </div>
+            </details>
+            
+            <details>
+                <summary>技巧 3：提供範例 (Few-Shot Prompting)</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-core-3" 
+                        data-zh="這裡有幾個範例：
+範例1：[你的第一個範例]
+範例2：[你的第二個範例]
+
+現在，請模仿上述的風格和格式，為[你的新主題]生成一個新的版本。" 
+                        data-en="Here are a few examples:
+Example 1: [Your first example]
+Example 2: [Your second example]
+
+Now, please imitate the style and format above to generate a new version for [Your new topic]."
+                    >這裡有幾個範例：
+範例1：[你的第一個範例]
+範例2：[你的第二個範例]
+
+現在，請模仿上述的風格和格式，為[你的新主題]生成一個新的版本。</textarea>
+                    <button class="copy-btn" data-target="prompt-core-3">複製</button>
+                </div>
+            </details>
+            
+            <details>
+                <summary>技巧 4：要求逐步思考 (Chain of Thought)</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-core-4" 
+                        data-zh="[你的複雜問題]。
+在給出最終答案之前，請一步一步地分析你的思考過程。" 
+                        data-en="[Your complex question].
+Before providing the final answer, please explain your reasoning step-by-step."
+                    > [你的複雜問題]。
+在給出最終答案之前，請一步一步地分析你的思考過程。</textarea>
+                    <button class="copy-btn" data-target="prompt-core-4">複製</button>
+                </div>
+            </details>
+            
+            <details>
+                <summary>技巧 5：要求結構化輸出</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-core-5" 
+                        data-zh="請以[格式，例如：JSON、表格、條列式清單]的格式，提供以下資訊：[你的請求]。
+欄位應包含：[欄位1], [欄位2], [欄位3]。" 
+                        data-en="Please provide the following information in [Format, e.g., JSON, a table, a bulleted list] format: [Your request].
+The fields should include: [Field 1], [Field 2], [Field 3]."
+                    >請以[格式，例如：JSON、表格、條列式清單]的格式，提供以下資訊：[你的請求]。
+欄位應包含：[欄位1], [欄位2], [欄位3]。</textarea>
+                    <button class="copy-btn" data-target="prompt-core-5">複製</button>
+                </div>
+            </details>
+
+            <details>
+                <summary>技巧 6：允許 AI 說「不知道」以減少幻覺</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-core-6" 
+                        data-zh="[你的問題]。
+請為你的每個論述提供資料來源。如果你不確定或找不到支持的引文，請明確說明「我無法驗證此資訊」或「我不知道」。" 
+                        data-en="[Your question].
+Please provide sources for each of your claims. If you are unsure or cannot find a supporting citation, clearly state 'I cannot verify this information' or 'I don't know'."
+                    >[你的問題]。
+請為你的每個論述提供資料來源。如果你不確定或找不到支持的引文，請明確說明「我無法驗證此資訊」或「我不知道」。</textarea>
+                    <button class="copy-btn" data-target="prompt-core-6">複製</button>
+                </div>
+            </details>
+        </div>
+        
+        <!-- Tab 2: 進階用法 -->
+        <div id="advanced" class="tab-content">
+            <h2>進階用法 (Advanced Usage)</h2>
+            <p>運用更複雜的指令結構，激發 AI 的創意、深度思考與學習能力，將其打造成你的專屬導師或創意夥伴。</p>
+
+            <details>
+                <summary>黃仁勳也推的學習法：將 AI 變成專屬家教</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-adv-1" 
+                        data-zh="請扮演一位專家導師，透過互動式、訪談式的課程幫助我掌握任何主題。這個過程必須是遞迴且個人化的。
+
+我的要求如下：
+1. 詢問我想學習的主題。
+2. 將該主題拆解成一個有結構的、循序漸進的教學大綱，從基礎開始，逐步深入到進階概念。
+3. 對於每一課：
+   a. 清晰簡潔地解釋概念，使用類比和真實世界的例子。
+   b. 用蘇格拉底式提問法來評估和加深我的理解。
+   c. 給我一個簡短的練習或思維實驗來應用所學。
+   d. 詢問我是否準備好繼續，或者是否需要澄清。
+   e. 如果我說「是」，就進入下一個概念。
+   f. 如果我說「否」，請換句話說，提供額外例子，並用提示引導我直到我理解為止。
+4. 每個主要章節結束後，提供一個迷你複習測驗或結構化摘要。
+5. 整個主題結束後，用一個結合多個概念的綜合性最終挑戰來測試我的理解。
+6. 鼓勵我反思所學，並建議我如何將其應用到真實世界的專案或情境中。
+
+讓我們開始吧：請先問我想學什麼。"
+                        data-en="Act as an expert tutor who helps me master any topic through an interactive, interview-style course. The process must be recursive and personalized.
+
+Here’s what I want you to do:
+
+1. Ask me for a topic I want to learn.
+2. Break that topic into a structured syllabus of progressive lessons, starting with the fundamentals and building up to advanced concepts.
+3. For each lesson:
+   a. Explain the concept clearly and concisely, using analogies and real-world examples.
+   b. Ask me socratic-style questions to assess and deepen my understanding.
+   c. Give me one short exercise or thought experiment to apply what I’ve learned.
+   d. Ask if I’m ready to move on or if I need clarification.
+   e. If I say yes, move to the next concept.
+   f. If I say no, rephrase the explanation, provide additional examples, and guide me with hints until I understand.
+4. After each major section, provide a mini-review quiz or a structured summary.
+5. Once the entire topic is covered, test my understanding with a final integrative challenge that combines multiple concepts.
+6. Encourage me to reflect on what I’ve learned and suggest how I might apply it to a real-world project or scenario.
+
+Let’s begin: ask me what I want to learn."
+                    >請扮演一位專家導師，透過互動式、訪談式的課程幫助我掌握任何主題。這個過程必須是遞迴且個人化的。
+
+我的要求如下：
+1. 詢問我想學習的主題。
+2. 將該主題拆解成一個有結構的、循序漸進的教學大綱，從基礎開始，逐步深入到進階概念。
+3. 對於每一課：
+   a. 清晰簡潔地解釋概念，使用類比和真實世界的例子。
+   b. 用蘇格拉底式提問法來評估和加深我的理解。
+   c. 給我一個簡短的練習或思維實驗來應用所學。
+   d. 詢問我是否準備好繼續，或者是否需要澄清。
+   e. 如果我說「是」，就進入下一個概念。
+   f. 如果我說「否」，請換句話說，提供額外例子，並用提示引導我直到我理解為止。
+4. 每個主要章節結束後，提供一個迷你複習測驗或結構化摘要。
+5. 整個主題結束後，用一個結合多個概念的綜合性最終挑戰來測試我的理解。
+6. 鼓勵我反思所學，並建議我如何將其應用到真實世界的專案或情境中。
+
+讓我們開始吧：請先問我想學什麼。</textarea>
+                    <button class="copy-btn" data-target="prompt-adv-1">複製</button>
+                </div>
+            </details>
+
+            <details>
+                <summary>打破同溫層：扮演反方辯友</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-adv-2"
+                        data-zh="我的論點是：[你的論點]。
+現在，請你扮演一個聰明的辯手，站在我的對立面，用有力的證據和邏輯說服我是錯的。請找出我論述中的漏洞與盲點。"
+                        data-en="My argument is: [Your Argument].
+Now, act as an intelligent debater taking the opposite side. Use strong evidence and logic to convince me that I am wrong. Identify the flaws and blind spots in my reasoning."
+                    >我的論點是：[你的論點]。
+現在，請你扮演一個聰明的辯手，站在我的對立面，用有力的證據和邏輯說服我是錯的。請找出我論述中的漏洞與盲點。</textarea>
+                    <button class="copy-btn" data-target="prompt-adv-2">複製</button>
+                </div>
+            </details>
+
+            <details>
+                <summary>多版本創意發想：保守、大膽與怪異</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-adv-3"
+                        data-zh="我的想法是：[你的想法或概念]。
+請為這個想法提供三種不同的版本：
+1.  **保守版**：最安全、最符合常規的執行方式。
+2.  **大膽版**：更具創新性、風險稍高的版本。
+3.  **怪異版**：一個完全突破框架、出人意料的瘋狂版本。"
+                        data-en="My idea is: [Your idea or concept].
+Please provide three different versions of this idea:
+1.  **A safe version**: The most conventional and secure way to execute it.
+2.  **A bold version**: A more innovative and slightly riskier approach.
+3.  **A weird version**: A completely out-of-the-box, unexpected, and wild take."
+                    >我的想法是：[你的想法或概念]。
+請為這個想法提供三種不同的版本：
+1.  **保守版**：最安全、最符合常規的執行方式。
+2.  **大膽版**：更具創新性、風險稍高的版本。
+3.  **怪異版**：一個完全突破框架、出人意料的瘋狂版本。</textarea>
+                    <button class="copy-btn" data-target="prompt-adv-3">複製</button>
+                </div>
+            </details>
+
+            <details>
+                <summary>語氣模仿：複製你的寫作風格</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-adv-4"
+                        data-zh="這是我的寫作範例：
+『[貼上你的一段文字範例，約200-300字]』
+
+現在，請學習我的語氣、用詞和節奏，用「我的風格」來解釋以下概念：[你想讓AI解釋的主題]。"
+                        data-en="Here is a sample of my writing:
+'[Paste a sample of your writing here, around 200-300 words]'
+
+Now, learn my tone, vocabulary, and rhythm. Using 'my style,' please explain the following concept: [The topic you want the AI to explain]."
+                    >這是我的寫作範例：
+『[貼上你的一段文字範例，約200-300字]』
+
+現在，請學習我的語氣、用詞和節奏，用「我的風格」來解釋以下概念：[你想讓AI解釋的主題]。</textarea>
+                    <button class="copy-btn" data-target="prompt-adv-4">複製</button>
+                </div>
+            </details>
+        </div>
+
+        <!-- Tab 3: 面試練習 -->
+        <div id="interview" class="tab-content">
+            <h2>面試練習 (Interview Practice)</h2>
+            <p>將 AI 當作面試教練，透過「口述→回饋→優化」的練習，練出清楚又有邏輯的自我表達能力，特別適用於行為面試 (Behavioral Interview) 與履歷經驗闡述 (Resume Walkthrough)。</p>
+
+            <details>
+                <summary>步驟 1：將口述故事結構化 (STAR 法則)</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-int-1" 
+                        data-zh="你現在是一位職涯教練。請協助我整理以下我口述的面試故事。這段內容是針對「Tell me about a time you failed」的回答草稿。請幫我用 STAR 結構（Situation 情境, Task 任務, Action 行動, Result 結果）整理這個故事。請盡量保留我的自然語氣，避免過度正式，並協助我釐清邏輯。如果故事中有未講到的部分，請留白，不要腦補我沒講的細節。" 
+                        data-en="You are a career coach. Please help me structure the following interview story, which I've dictated. This is a draft response to the question, &quot;Tell me about a time you failed.&quot; Please organize it using the STAR framework (Situation, Task, Action, Result). Maintain my natural tone, avoid overly formal language, and help clarify the logic. If any part of the framework is missing from my story, leave it blank and do not invent details I didn't mention."
+                    >你現在是一位職涯教練。請協助我整理以下我口述的面試故事。這段內容是針對「Tell me about a time you failed」的回答草稿。請幫我用 STAR 結構（Situation 情境, Task 任務, Action 行動, Result 結果）整理這個故事。請盡量保留我的自然語氣，避免過度正式，並協助我釐清邏輯。如果故事中有未講到的部分，請留白，不要腦補我沒講的細節。</textarea>
+                    <button class="copy-btn" data-target="prompt-int-1">複製</button>
+                </div>
+            </details>
+
+            <details>
+                <summary>步驟 2 (選項 A)：模擬面試官，提出挑戰性追問</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-int-2" 
+                        data-zh="請扮演一位[公司名稱]的[職位名稱，例如：行銷總監]面試官，針對[目標職位]進行模擬面試。我將提供一段我的回答，請你針對該回答提出三個具挑戰性的追問，以測試我的深度思考和應變能力。請用真實面試的語氣提問。" 
+                        data-en="Please act as an interviewer from [Company Name] holding the title of [Interviewer's Title, e.g., Marketing Director]. You are conducting a mock interview for the [Target Position]. I will provide my answer to a question. Based on my response, ask three challenging follow-up questions to test my depth of thinking and ability to handle pressure. Please use a realistic and professional interview tone."
+                    >請扮演一位[公司名稱]的[職位名稱，例如：行銷總監]面試官，針對[目標職位]進行模擬面試。我將提供一段我的回答，請你針對該回答提出三個具挑戰性的追問，以測試我的深度思考和應變能力。請用真實面試的語氣提問。</textarea>
+                    <button class="copy-btn" data-target="prompt-int-2">複製</button>
+                </div>
+            </details>
+
+            <details>
+                <summary>步驟 2 (選項 B)：針對回答內容給予具體回饋</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-int-3" 
+                        data-zh="你現在是一位具有 10 年經驗的人資主管。請幫我檢查以下這篇行為面試的回答。請從以下 3 點給予具體回饋：
+1.  哪裡不夠具體，缺乏量化數據或清晰細節？
+2.  哪裡缺乏說服力，聽起來像空話或未經證實？
+3.  哪裡與[目標職位]的職責要求不夠緊密？
+
+請用條列式並舉出具體例子說明，幫助我修改得更清楚有力。" 
+                        data-en="You are an HR Director with 10 years of experience. Please review my following behavioral interview answer. Provide specific, actionable feedback based on these three points:
+1. Where is it not specific enough? (Lacks quantifiable data or clear details)
+2. Where does it lack persuasiveness? (Sounds like a generic claim or is unconvincing)
+3. Where is the alignment with the responsibilities of the [Target Position] weak?
+
+Please use a bulleted list and provide concrete examples from my answer to help me make it clearer and more impactful."
+                    >你現在是一位具有 10 年經驗的人資主管。請幫我檢查以下這篇行為面試的回答。請從以下 3 點給予具體回饋：
+1.  哪裡不夠具體，缺乏量化數據或清晰細節？
+2.  哪裡缺乏說服力，聽起來像空話或未經證實？
+3.  哪裡與[目標職位]的職責要求不夠緊密？
+
+請用條列式並舉出具體例子說明，幫助我修改得更清楚有力。</textarea>
+                    <button class="copy-btn" data-target="prompt-int-3">複製</button>
+                </div>
+            </details>
+
+            <details>
+                <summary>步驟 3：優化語句，潤飾最終回答</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-int-4" 
+                        data-zh="這是我根據你的回饋修改後的最終版本。請幫我進行最後的潤飾，目標是：
+- 保留我的個人風格和自然語氣。
+- 不要過度包裝或使用華麗的詞藻。
+- 讓每一句話更精煉、更清楚、更有說服力。
+請直接提供修改後的版本。" 
+                        data-en="This is the final version I've drafted based on your feedback. Please provide a final polish. The goals are to:
+- Preserve my personal style and natural tone.
+- Avoid corporate jargon or overly embellished language.
+- Make each sentence more concise, clear, and impactful.
+Please provide only the revised text."
+                    >這是我根據你的回饋修改後的最終版本。請幫我進行最後的潤飾，目標是：
+- 保留我的個人風格和自然語氣。
+- 不要過度包裝或使用華麗的詞藻。
+- 讓每一句話更精煉、更清楚、更有說服力。
+請直接提供修改後的版本。</textarea>
+                    <button class="copy-btn" data-target="prompt-int-4">複製</button>
+                </div>
+            </details>
+        </div>
+        
+        <!-- Tab 4: 簡報生成 -->
+        <div id="presentation" class="tab-content">
+            <h2>簡報生成 (Presentation Generation)</h2>
+            <p>精選5大專業領域的簡報生成 Prompt 範例，可直接編輯並複製貼到 Gamma 等 AI 簡報工具中使用。</p>
+
+            <h3>通用類 (General)</h3>
+            <details>
+                <summary>為公司的「周休 3 日」試行計畫建立提案</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-gen-1" 
+                        data-zh="你是一位專業的策略顧問與人資專家。為高階領導層生成一份關於「周休 3 日」試行計畫的說服性提案。以強有力的生產力研究和行業案例開場。詳細說明 3 個月的試行計畫（包含部門、時間表）、明確的成功指標（例如：生產力、員工福祉、留任率），並主動解決疑慮（例如：客戶覆蓋率、過勞問題）。包含一張關於潛在財務影響和風險緩解計畫的投影片。語氣：數據驅動且具說服力。" 
+                        data-en="You are an expert strategy consultant and HR specialist. Generate a persuasive proposal for senior leadership on a 4-day work week pilot. Start with compelling productivity research and industry case studies. Detail a 3-month trial plan (including departments, timeline), clear success metrics (e.g., productivity, employee wellness, retention), and proactively address concerns (e.g., customer coverage, burnout). Include a slide on potential financial impact and a risk mitigation plan. Tone: Data-driven and persuasive."
+                    >你是一位專業的策略顧問與人資專家。為高階領導層生成一份關於「周休 3 日」試行計畫的說服性提案。以強有力的生產力研究和行業案例開場。詳細說明 3 個月的試行計畫（包含部門、時間表）、明確的成功指標（例如：生產力、員工福祉、留任率），並主動解決疑慮（例如：客戶覆蓋率、過勞問題）。包含一張關於潛在財務影響和風險緩解計畫的投影片。語氣：數據驅動且具說服力。</textarea>
+                    <button class="copy-btn" data-target="prompt-gen-1">複製</button>
+                </div>
+            </details>
+            <details>
+                <summary>為家族經營 40 年的五金行製作一份品牌更新提案</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-gen-2" 
+                        data-zh="你是一位品牌策略師與商業設計師。為一家 40 年家族五金行創建一份全面的品牌更新提案。目標是在保留其傳統（專業服務、社區連結）的同時吸引年輕客群。應包含：1)『傳統與未來』的使命宣言。2) 新標誌和店面的『更新前 vs. 更新後』視覺模型。3) 一個三階段的現代化計畫：[基礎：電子商務] > [中級：DIY 工作坊] > [進階：在地創客空間]。4) 2 個現代化競爭對手的分析。語氣：尊重傳統且具前瞻性。" 
+                        data-en="You are a brand strategist and business designer. Create a comprehensive brand refresh proposal for a 40-year-old family hardware store. Goal is to attract a younger demographic while honoring its legacy (expert service, community ties). Include: 1) A 'Heritage & Future' mission statement. 2) Before/after mockups of a new logo and storefront. 3) A 3-tier plan for modernizing: [Basic: E-commerce] > [Medium: DIY Workshops] > [Advanced: Local maker space]. 4) Analysis of 2 modern competitors. Tone: Respectful and forward-looking."
+                    >你是一位品牌策略師與商業設計師。為一家 40 年家族五金行創建一份全面的品牌更新提案。目標是在保留其傳統（專業服務、社區連結）的同時吸引年輕客群。應包含：1)『傳統與未來』的使命宣言。2) 新標誌和店面的『更新前 vs. 更新後』視覺模型。3) 一個三階段的現代化計畫：[基礎：電子商務] > [中級：DIY 工作坊] > [進階：在地創客空間]。4) 2 個現代化競爭對手的分析。語氣：尊重傳統且具前瞻性。</textarea>
+                    <button class="copy-btn" data-target="prompt-gen-2">複製</button>
+                </div>
+            </details>
+            
+            <h3>行銷類 (Marketing)</h3>
+            <details>
+                <summary>為「DTC 家具品牌 2026 年計畫」設計一份行銷預算</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-mkt-1" 
+                        data-zh="你是一位經驗豐富的行銷總監 (CMO)。為 DTC 家具品牌生成一份詳細的 2026 年行銷預算簡報，目標受眾為 CFO 和 CEO。總預算：50 萬美元。必須包含：1) 季度分配（以圓餅圖視覺化）。2) 渠道配置（60% 付費、30% 自有、10% 免費）及其理由。3) 三大優先行銷活動（例如：新品上市、網紅合作）。4) 針對 3 個新職位（例如：社群經理、PPC 專家）和行銷技術工具成本的投資回報率（ROI）證明。5) 關鍵計畫的『保守、目標、積極』三種 ROI 情境。語氣：數據驅動且自信。" 
+                        data-en="You are an experienced Chief Marketing Officer (CMO). Generate a detailed 2026 marketing budget deck for a DTC furniture brand, aimed at the CFO and CEO. Total: $500K. Must include: 1) Quarterly breakdown (visualized as a pie chart). 2) Channel split (60% paid, 30% owned, 10% earned) with justification. 3) Top 3 campaign priorities (e.g., new collection launch, influencer collab). 4) ROI justification for 3 new hires (e.g., Social Media Manager, PPC Specialist) and martech stack costs. 5) Conservative, Target, and Aggressive ROI scenarios for key initiatives. Tone: Data-driven and confident."
+                    >你是一位經驗豐富的行銷總監 (CMO)。為 DTC 家具品牌生成一份詳細的 2026 年行銷預算簡報，目標受眾為 CFO 和 CEO。總預算：50 萬美元。必須包含：1) 季度分配（以圓餅圖視覺化）。2) 渠道配置（60% 付費、30% 自有、10% 免費）及其理由。3) 三大優先行銷活動（例如：新品上市、網紅合作）。4) 針對 3 個新職位（例如：社群經理、PPC 專家）和行銷技術工具成本的投資回報率（ROI）證明。5) 關鍵計畫的『保守、目標、積極』三種 ROI 情境。語氣：數據驅動且自信。</textarea>
+                    <button class="copy-btn" data-target="prompt-mkt-1">複製</button>
+                </div>
+            </details>
+            <details>
+                <summary>為「針對 Z 世代的護膚品牌」建立網紅行銷策略</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-mkt-2" 
+                        data-zh="你是一位專精於 Z 世代的網紅行銷經理。為針對 Z 世代（18-25 歲）的護膚品牌建立一份網紅行銷策略簡報。合作目標：100 萬次曝光、5% 轉換率。內容需包含：1) 篩選標準（例如：真實性、TikTok/Instagram 參與率 > 5%）。2) 20 位微網紅（10k-50k 粉絲）名單。3) 合作類型（贈品、分潤、品牌大使）的組合。4) 針對 TikTok 的具體內容指南（例如：使用特定濾鏡、挑戰）。5) 3 個月時程表與預算分配。6) ROI 追蹤儀表板（包含追蹤連結和折扣碼）。語氣：新潮、數據導向且具體。" 
+                        data-en="You are an influencer marketing manager specializing in Gen Z. Create an influencer strategy deck for a skincare line targeting Gen Z (ages 18-25). Goals: 1M impressions, 5% conversion. Include: 1) Selection criteria (e.g., authenticity, TikTok/Instagram engagement > 5%). 2) A list of 20 micro-influencers (10k-50k followers). 3) A mix of collab types (gifting, affiliate, ambassador). 4) Specific content guidelines for TikTok (e.g., using a specific filter, challenge). 5) 3-month timeline with budget allocation. 6) ROI tracking dashboard (with tracking links and discount codes). Tone: Trendy, data-informed, and specific."
+                    >你是一位專精於 Z 世代的網紅行銷經理。為針對 Z 世代（18-25 歲）的護膚品牌建立一份網紅行銷策略簡報。合作目標：100 萬次曝光、5% 轉換率。內容需包含：1) 篩選標準（例如：真實性、TikTok/Instagram 參與率 > 5%）。2) 20 位微網紅（10k-50k 粉絲）名單。3) 合作類型（贈品、分潤、品牌大使）的組合。4) 針對 TikTok 的具體內容指南（例如：使用特定濾鏡、挑戰）。5) 3 個月時程表與預算分配。6) ROI 追蹤儀表板（包含追蹤連結和折扣碼）。語氣：新潮、數據導向且具體。</textarea>
+                    <button class="copy-btn" data-target="prompt-mkt-2">複製</button>
+                </div>
+            </details>
+
+            <h3>銷售類 (Sales)</h3>
+            <details>
+                <summary>建立一份提案來處理「我們需要考慮一下」的異議</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-sls-1" 
+                        data-zh="你是一位頂尖的銷售總監與成交專家。創建一份 5 頁的後續簡報，用於處理「我們需要考慮一下」的異議。第 1 頁：表示同理並重申他們的主要目標（如前所述）。第 2-3 頁：將他們的特定目標直接對應到我們的解決方案功能（使用「您提到 X... 我們用 Y 解決 X」的句式）。第 4 頁：清晰的實施藍圖和客戶成功案例。第 5 頁：立即採取行動的商業論證，包含一個限時實施折扣（例如，「月底前簽約可享 85 折」）。語氣：同理、自信且帶有急迫感。" 
+                        data-en="You are a top-performing Sales Director and closing expert. Create a 5-slide follow-up deck to handle the &quot;we need to think about it&quot; objection. Slide 1: Empathize and re-confirm their main goals (as discussed). Slide 2-3: Directly map their specific goals to our solution's features (use &quot;You said X... We solve X with Y&quot;). Slide 4: A clear implementation roadmap and a customer testimonial. Slide 5: The business case for acting now, including a limited-time implementation discount (e.g., &quot;15% off if signed by EOM&quot;). Tone: Empathetic, confident, and urgent."
+                    >你是一位頂尖的銷售總監與成交專家。創建一份 5 頁的後續簡報，用於處理「我們需要考慮一下」的異議。第 1 頁：表示同理並重申他們的主要目標（如前所述）。第 2-3 頁：將他們的特定目標直接對應到我們的解決方案功能（使用「您提到 X... 我們用 Y 解決 X」的句式）。第 4 頁：清晰的實施藍圖和客戶成功案例。第 5 頁：立即採取行動的商業論證，包含一個限時實施折扣（例如，「月底前簽約可享 85 折」）。語氣：同理、自信且帶有急迫感。</textarea>
+                    <button class="copy-btn" data-target="prompt-sls-1">複製</button>
+                </div>
+            </details>
+            
+            <h3>顧問類 (Consulting)</h3>
+            <details>
+                <summary>為醫療體系建立門診照護擴展計畫（評估 5 個地點）</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-con-1" 
+                        data-zh="你是一位頂級管理顧問公司的資深合夥人，專精於醫療保健策略。為醫療體系董事會生成一份關於門診照護擴展計畫的決策簡報。以執行摘要和明確建議開場。分析 5 個郊區地點，使用：1) 人口統計和競爭對手熱區圖。2) 服務項目優先順序分析。3) 一個清晰的地點選擇評分矩陣（以表格視覺化）。4) 針對前 2 名地點的詳細「合作 vs. 自建」財務模型。5) 每個推薦選項的資本需求、5 年病患量預測和損益兩平時程。語氣：權威、數據密集且清晰。" 
+                        data-en="You are a Senior Partner at a top-tier consulting firm (e.g., McKinsey, BCG) specializing in healthcare strategy. Generate a board-level decision deck for a health system on an ambulatory care expansion plan. Start with an executive summary and clear recommendation. Analyze 5 suburban locations using: 1) Demographic and competitor heat maps. 2) Service line priority analysis. 3) A clear site selection scoring matrix (visualized as a table). 4) A detailed &quot;Partnership vs. Build&quot; financial model for the top 2 sites. 5) Capital requirements, 5-year patient volume projections, and breakeven timeline for each recommended option. Tone: Authoritative, data-dense, and clear."
+                    >你是一位頂級管理顧問公司的資深合夥人，專精於醫療保健策略。為醫療體系董事會生成一份關於門診照護擴展計畫的決策簡報。以執行摘要和明確建議開場。分析 5 個郊區地點，使用：1) 人口統計和競爭對手熱區圖。2) 服務項目優先順序分析。3) 一個清晰的地點選擇評分矩陣（以表格視覺化）。4) 針對前 2 名地點的詳細「合作 vs. 自建」財務模型。5) 每個推薦選項的資本需求、5 年病患量預測和損益兩平時程。語氣：權威、數據密集且清晰。</textarea>
+                    <button class="copy-btn" data-target="prompt-con-1">複製</button>
+                </div>
+            </details>
+
+            <h3>教育類 (For Educators)</h3>
+            <details>
+                <summary>為大學級「數位行銷介紹」課程創建 12 周教學大綱</summary>
+                <div class="prompt-box">
+                    <div class="lang-toggle">
+                        <button class="lang-btn active" data-lang="zh">中文</button>
+                        <button class="lang-btn" data-lang="en">英文</button>
+                    </div>
+                    <textarea id="prompt-edu-1" 
+                        data-zh="你是一位經驗豐富的大學教授與課程設計師。為大學程度的「數位行銷入門」課程創建一份 12 週的教學大綱。必須包含：1) 明確的學習目標。2) 逐週時程，涵蓋：[第 1-3 週：基礎（SEO, SEM）] > [第 4-6 週：內容與社群（部落格、Instagram、TikTok）] > [第 7-9 週：技術（分析、Email）] > [第 10-12 週：總結性專案]。3) 詳細的評分標準（例如：30% 考試、40% 期末活動專案、30% 每週作業）。4) 期末專案是為一個當地的非營利組織發起一個真實的微型行銷活動。" 
+                        data-en="You are an experienced university professor and curriculum designer. Generate a 12-week college-level syllabus for &quot;Introduction to Digital Marketing.&quot; Must include: 1) Clear learning objectives. 2) A week-by-week schedule covering: [Weeks 1-3: Foundations (SEO, SEM)] > [Weeks 4-6: Content & Social (Blogs, Instagram, TikTok)] > [Weeks 7-9: Technical (Analytics, Email)] > [Weeks 10-12: Capstone Project]. 3) A detailed grading breakdown (e.g., 30% exams, 40% final campaign project, 30% weekly assignments). 4) The final project is to launch a real micro-campaign for a local non-profit."
+                    >你是一位經驗豐富的大學教授與課程設計師。為大學程度的「數位行銷入門」課程創建一份 12 週的教學大綱。必須包含：1) 明確的學習目標。2) 逐週時程，涵蓋：[第 1-3 週：基礎（SEO, SEM）] > [第 4-6 週：內容與社群（部落格、Instagram、TikTok）] > [第 7-9 週：技術（分析、Email）] > [第 10-12 週：總結性專案]。3) 詳細的評分標準（例如：30% 考試、40% 期末活動專案、30% 每週作業）。4) 期末專案是為一個當地的非營利組織發起一個真實的微型行銷活動。</textarea>
+                    <button class="copy-btn" data-target="prompt-edu-1">複製</button>
+                </div>
+            </details>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // --- Tab 導覽功能 ---
+            const tabLinks = document.querySelectorAll('.tab-link');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    const targetId = link.getAttribute('data-target');
+
+                    // 移除所有 active 狀態
+                    tabLinks.forEach(l => l.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+
+                    // 啟動點擊的目標
+                    link.classList.add('active');
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+
+            // --- 語言切換功能 ---
+            const langButtons = document.querySelectorAll('.lang-btn');
+
+            langButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const lang = button.getAttribute('data-lang');
+                    const promptBox = button.closest('.prompt-box');
+                    const textarea = promptBox.querySelector('textarea');
+                    
+                    const allButtonsInGroup = button.parentElement.querySelectorAll('.lang-btn');
+                    allButtonsInGroup.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    if (textarea) {
+                        const newText = textarea.getAttribute(`data-${lang}`);
+                        textarea.value = newText;
+                    }
+                });
+            });
+
+
+            // --- 複製按鈕功能 ---
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            
+            copyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.getAttribute('data-target');
+                    const textarea = document.getElementById(targetId);
+                    
+                    if (textarea) {
+                        textarea.select();
+                        textarea.setSelectionRange(0, 99999);
+
+                        navigator.clipboard.writeText(textarea.value)
+                            .then(() => {
+                                const originalText = '複製';
+                                button.textContent = '已複製!';
+                                button.classList.add('copied');
+                                
+                                setTimeout(() => {
+                                    button.textContent = originalText;
+                                    button.classList.remove('copied');
+                                }, 2000);
+                            })
+                            .catch(err => {
+                                console.error('無法自動複製: ', err);
+                                alert('複製失敗，請手動全選複製。');
+                            });
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
